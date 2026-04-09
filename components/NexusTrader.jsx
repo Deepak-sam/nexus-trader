@@ -110,19 +110,24 @@ After searching for news, respond with ONLY valid JSON (no markdown, no preamble
 };
 
 // ═══════════════════════════════════════════════
-// THEME
+// THEME — Light & Colorful
 // ═══════════════════════════════════════════════
 const C = {
-  bg:"#02020c", surface:"#070718", panel:"#0b0b1e",
-  border:"#141436", borderHi:"#24245a",
-  accent:"#00c8ff", accentGlow:"rgba(0,200,255,0.15)", accentDim:"rgba(0,200,255,0.08)",
-  buy:"#00e676", buyGlow:"rgba(0,230,118,0.12)",
-  sell:"#ff3355", sellGlow:"rgba(255,51,85,0.12)",
-  hold:"#ffaa00", holdGlow:"rgba(255,170,0,0.12)",
-  stop:"#ff6b35", stopGlow:"rgba(255,107,53,0.15)",
-  text:"#7a86b0", textBri:"#d8dcf0", textDim:"#2a2d4a",
+  bg:"#f0f4ff", surface:"#ffffff", panel:"#f8faff",
+  border:"#e2e8f8", borderHi:"#c7d2f0",
+  accent:"#4f6ef7", accentGlow:"rgba(79,110,247,0.12)", accentDim:"rgba(79,110,247,0.08)",
+  buy:"#059669", buyGlow:"rgba(5,150,105,0.10)",
+  sell:"#e11d48", sellGlow:"rgba(225,29,72,0.10)",
+  hold:"#d97706", holdGlow:"rgba(217,119,6,0.10)",
+  stop:"#ea580c", stopGlow:"rgba(234,88,12,0.10)",
+  text:"#4a5580", textBri:"#1e2a52", textDim:"#94a3c4",
+  headerBg:"linear-gradient(135deg,#4f6ef7 0%,#7c3aed 100%)",
+  cardShadow:"0 2px 12px rgba(79,110,247,0.08)",
+  cardShadowHover:"0 6px 24px rgba(79,110,247,0.14)",
 };
 const sigColor = a => ({buy:C.buy, sell:C.sell, hold:C.hold}[a] || C.text);
+const sigBg    = a => ({buy:"#ecfdf5", sell:"#fff1f2", hold:"#fffbeb"}[a] || "#f8faff");
+const sigBorder= a => ({buy:"#a7f3d0", sell:"#fecdd3", hold:"#fde68a"}[a] || C.border);
 const sigGlow  = a => ({buy:C.buyGlow, sell:C.sellGlow, hold:C.holdGlow}[a] || "transparent");
 const fmt = (n, d=2) => (n != null && !isNaN(n)) ? parseFloat(n).toFixed(d) : "—";
 const newsColor = s => ({positive:C.buy, negative:C.sell, neutral:C.hold}[s] || C.text);
@@ -190,26 +195,30 @@ export default function NexusTrader() {
   // ── Font injection ──
   useEffect(() => {
     const link = document.createElement("link");
-    link.href = "https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@300;400;600&display=swap";
+    link.href = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap";
     link.rel = "stylesheet"; document.head.appendChild(link);
     const sty = document.createElement("style");
     sty.textContent = `
-      *{box-sizing:border-box;margin:0;padding:0;font-family:'JetBrains Mono',monospace}
-      ::-webkit-scrollbar{width:3px;height:3px;background:${C.bg}}
-      ::-webkit-scrollbar-thumb{background:${C.borderHi};border-radius:2px}
-      @keyframes glow{0%,100%{box-shadow:0 0 5px ${C.accentGlow}}50%{box-shadow:0 0 18px ${C.accentGlow},0 0 32px ${C.accentGlow}}}
-      @keyframes blink{0%,100%{opacity:1}50%{opacity:0.1}}
-      @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-      @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-      @keyframes stopPulse{0%,100%{box-shadow:0 0 4px ${C.stopGlow}}50%{box-shadow:0 0 16px ${C.stopGlow},0 0 28px ${C.stopGlow}}}
+      *{box-sizing:border-box;margin:0;padding:0;font-family:'DM Sans',sans-serif}
+      body{background:#f0f4ff}
+      ::-webkit-scrollbar{width:4px;height:4px;background:#f0f4ff}
+      ::-webkit-scrollbar-thumb{background:#c7d2f0;border-radius:4px}
+      @keyframes glow{0%,100%{box-shadow:0 0 0 3px rgba(79,110,247,0.15)}50%{box-shadow:0 0 0 6px rgba(79,110,247,0.25)}}
+      @keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+      @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+      @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+      @keyframes stopPulse{0%,100%{box-shadow:0 2px 8px rgba(234,88,12,0.15)}50%{box-shadow:0 4px 18px rgba(234,88,12,0.30)}}
+      @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
       .glow{animation:glow 2s ease-in-out infinite}
-      .blink{animation:blink 1.1s ease-in-out infinite}
-      .fadeUp{animation:fadeUp .28s ease}
-      .stopPulse{animation:stopPulse 1.5s ease-in-out infinite}
-      .scan{background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,200,255,.008) 2px,rgba(0,200,255,.008) 4px);pointer-events:none;position:fixed;inset:0;z-index:0}
-      input,button{font-family:'JetBrains Mono',monospace!important}
-      button:hover{opacity:.85}
-      .orb{font-family:'Orbitron',sans-serif!important}
+      .blink{animation:blink 1.2s ease-in-out infinite}
+      .fadeUp{animation:fadeUp .25s ease}
+      .stopPulse{animation:stopPulse 1.8s ease-in-out infinite}
+      .scan{display:none}
+      input,button,select{font-family:'DM Sans',sans-serif!important}
+      button:hover{filter:brightness(0.96)}
+      .orb{font-family:'Plus Jakarta Sans',sans-serif!important;font-weight:800!important}
+      .card{background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(79,110,247,0.08);border:1px solid #e2e8f8}
+      select{appearance:none;cursor:pointer}
     `;
     document.head.appendChild(sty);
   }, []);
@@ -420,47 +429,47 @@ export default function NexusTrader() {
   // ════════════════════════════════════════
   if (!connected) {
     return (
-      <div style={{background:C.bg,minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",padding:24,position:"relative"}}>
+      <div style={{background:"linear-gradient(135deg,#eef2ff 0%,#f5f3ff 50%,#fdf4ff 100%)",minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",padding:24,position:"relative"}}>
         <div className="scan"/>
         <div style={{width:"100%",maxWidth:460,position:"relative",zIndex:1}}>
           <div style={{textAlign:"center",marginBottom:36}}>
-            <div className="orb" style={{fontSize:36,fontWeight:900,color:C.accent,letterSpacing:8,textShadow:`0 0 40px ${C.accentGlow}`}}>NEXUS</div>
+            <div className="orb" style={{fontSize:40,fontWeight:800,background:"linear-gradient(135deg,#4f6ef7,#7c3aed)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",letterSpacing:4}}>NEXUS</div>
             <div className="orb" style={{fontSize:11,color:C.textDim,letterSpacing:5,marginTop:4}}>AI TRADING SYSTEM v2</div>
-            <div style={{width:100,height:1,background:`linear-gradient(90deg,transparent,${C.accent},transparent)`,margin:"20px auto"}}/>
-            <div style={{fontSize:11,color:C.text,lineHeight:2.0}}>
+            <div style={{width:100,height:3,background:"linear-gradient(90deg,#4f6ef7,#7c3aed)",margin:"16px auto",borderRadius:2}}/>
+            <div style={{fontSize:12,color:C.text,lineHeight:2.0}}>
               Claude AI · News Sentiment · Stop-Loss · Telegram Alerts
             </div>
-            <div style={{display:"flex",justifyContent:"center",gap:12,marginTop:12,fontSize:10,color:C.textDim,flexWrap:"wrap"}}>
+            <div style={{display:"flex",justifyContent:"center",gap:8,marginTop:12,fontSize:10,flexWrap:"wrap"}}>
               {["RSI","MACD","SMA20","SMA50","AI SIGNALS","NEWS","STOP-LOSS","TELEGRAM"].map(t=>(
-                <span key={t} style={{padding:"2px 8px",border:`1px solid ${C.border}`,borderRadius:2,color:C.text}}>{t}</span>
+                <span key={t} style={{padding:"3px 10px",background:"#fff",border:`1px solid ${C.border}`,borderRadius:20,color:C.accent,fontWeight:500,boxShadow:"0 1px 4px rgba(79,110,247,0.08)"}}>{t}</span>
               ))}
             </div>
           </div>
 
-          <div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:10,padding:34,boxShadow:`0 0 60px rgba(0,200,255,0.05)`}}>
-            <div className="orb" style={{fontSize:9,color:C.textDim,letterSpacing:5,textAlign:"center",marginBottom:26}}>ALPACA PAPER TRADING CREDENTIALS</div>
+          <div style={{background:"#fff",border:`1px solid ${C.border}`,borderRadius:16,padding:36,boxShadow:"0 8px 40px rgba(79,110,247,0.12)"}}>
+            <div className="orb" style={{fontSize:9,color:C.textDim,letterSpacing:4,textAlign:"center",marginBottom:26}}>ALPACA PAPER TRADING CREDENTIALS</div>
             {[["key","API KEY ID","PKXXXXXXXXXX","text"],["secret","SECRET KEY","SKXXXXXXXXXXXXXXXXXX","password"]].map(([field,label,ph,type])=>(
               <div key={field} style={{marginBottom:20}}>
-                <div style={{fontSize:8,color:C.textDim,letterSpacing:3,marginBottom:8}}>{label}</div>
+                <div style={{fontSize:9,color:C.textDim,letterSpacing:2,marginBottom:8,fontWeight:600}}>{label}</div>
                 <input type={type} value={keys[field]} placeholder={ph}
                   onChange={e=>setKeys(k=>({...k,[field]:e.target.value}))}
                   onKeyDown={e=>e.key==="Enter"&&connect()}
-                  style={{width:"100%",background:C.bg,border:`1px solid ${C.border}`,color:C.textBri,fontSize:12,padding:"11px 14px",borderRadius:5,outline:"none",transition:"border-color .2s"}}
+                  style={{width:"100%",background:C.bg,border:`1.5px solid ${C.border}`,color:C.textBri,fontSize:13,padding:"11px 14px",borderRadius:10,outline:"none",transition:"border-color .2s"}}
                   onFocus={e=>e.target.style.borderColor=C.accent}
                   onBlur={e=>e.target.style.borderColor=C.border}
                 />
               </div>
             ))}
-            {connErr && <div style={{color:C.sell,fontSize:11,marginBottom:16,padding:"9px 12px",background:C.sellGlow,borderRadius:4,border:`1px solid ${C.sell}33`}}>{connErr}</div>}
+            {connErr && <div style={{color:C.sell,fontSize:11,marginBottom:16,padding:"10px 14px",background:"#fff1f2",borderRadius:8,border:`1px solid #fecdd3`}}>{connErr}</div>}
             <button onClick={connect} disabled={connecting||!keys.key||!keys.secret}
-              style={{width:"100%",background:connecting?C.panel:C.accent,color:connecting?C.text:"#000",border:"none",padding:"14px 0",borderRadius:5,cursor:"pointer",fontSize:12,fontWeight:700,letterSpacing:5,transition:"all .2s",boxShadow:connecting?"none":`0 0 24px ${C.accentGlow}`}}>
-              {connecting ? "CONNECTING..." : "CONNECT"}
+              style={{width:"100%",background:connecting?"#e2e8f8":"linear-gradient(135deg,#4f6ef7,#7c3aed)",color:"#fff",border:"none",padding:"14px 0",borderRadius:10,cursor:"pointer",fontSize:13,fontWeight:700,letterSpacing:3,transition:"all .2s",boxShadow:connecting?"none":"0 4px 20px rgba(79,110,247,0.35)"}}>
+              {connecting ? "CONNECTING..." : "CONNECT →"}
             </button>
-            <div style={{marginTop:20,padding:14,background:C.bg,borderRadius:5,border:`1px solid ${C.border}`,fontSize:10,color:C.textDim,lineHeight:2.0}}>
-              📋 Get free paper trading keys at <span style={{color:C.accent}}>alpaca.markets</span> → Paper Trading<br/>
-              🔒 Keys stay in your browser only — never sent externally<br/>
+            <div style={{marginTop:20,padding:14,background:"#f8faff",borderRadius:10,border:`1px solid ${C.border}`,fontSize:11,color:C.text,lineHeight:2.0}}>
+              📋 Get free paper trading keys at <span style={{color:C.accent,fontWeight:600}}>alpaca.markets</span> → Paper Trading<br/>
+              🔒 Keys stay in your browser — never sent externally<br/>
               📰 News sentiment powered by Claude web search<br/>
-              🛑 Stop-loss + Telegram alerts configurable in bot panel
+              🛑 Stop-loss + Telegram alerts in the bot panel
             </div>
           </div>
         </div>
@@ -484,44 +493,45 @@ export default function NexusTrader() {
       <div className="scan"/>
 
       {/* ═══ HEADER BAR ═══ */}
-      <div style={{position:"relative",zIndex:10,background:C.surface,borderBottom:`1px solid ${C.border}`,padding:"9px 16px",display:"flex",alignItems:"center",gap:18,flexShrink:0,flexWrap:"wrap"}}>
-        <div className="orb" style={{fontSize:15,fontWeight:900,color:C.accent,letterSpacing:5,textShadow:`0 0 16px ${C.accentGlow}`,whiteSpace:"nowrap"}}>
-          NEXUS <span style={{fontSize:7,opacity:.45,letterSpacing:3}}>v2</span>
+      <div style={{position:"relative",zIndex:10,background:C.headerBg,padding:"10px 20px",display:"flex",alignItems:"center",gap:18,flexShrink:0,flexWrap:"wrap",boxShadow:"0 4px 24px rgba(79,110,247,0.25)"}}>
+        <div className="orb" style={{fontSize:18,fontWeight:800,color:"#fff",letterSpacing:2,whiteSpace:"nowrap"}}>
+          NEXUS <span style={{fontSize:9,opacity:.6,letterSpacing:3,fontWeight:400}}>v2</span>
         </div>
-        <div style={{width:1,height:22,background:C.border}}/>
+        <div style={{width:1,height:22,background:"rgba(255,255,255,0.25)"}}/>
         {[
-          {l:"EQUITY",    v:`$${eq.toLocaleString("en",{minimumFractionDigits:2,maximumFractionDigits:2})}`, c:C.textBri},
-          {l:"DAY P&L",   v:`${dayPnL>=0?"+":""}$${fmt(dayPnL)} (${fmt(dayPct)}%)`, c:dayPnL>=0?C.buy:C.sell},
-          {l:"BUYING PWR",v:`$${bp.toLocaleString("en",{minimumFractionDigits:2,maximumFractionDigits:2})}`, c:C.text},
-          {l:"POSITIONS", v:positions.length, c:C.accent},
+          {l:"EQUITY",    v:`$${eq.toLocaleString("en",{minimumFractionDigits:2,maximumFractionDigits:2})}`, c:"#fff"},
+          {l:"DAY P&L",   v:`${dayPnL>=0?"+":""}$${fmt(dayPnL)} (${fmt(dayPct)}%)`, c:dayPnL>=0?"#a7f3d0":"#fda4af"},
+          {l:"BUYING PWR",v:`$${bp.toLocaleString("en",{minimumFractionDigits:2,maximumFractionDigits:2})}`, c:"rgba(255,255,255,0.8)"},
+          {l:"POSITIONS", v:positions.length, c:"#fde68a"},
         ].map(s=>(
           <div key={s.l} style={{display:"flex",flexDirection:"column",gap:1}}>
-            <div style={{fontSize:7,color:C.textDim,letterSpacing:2}}>{s.l}</div>
-            <div style={{fontSize:12,color:s.c,fontWeight:600}}>{s.v}</div>
+            <div style={{fontSize:7,color:"rgba(255,255,255,0.55)",letterSpacing:2}}>{s.l}</div>
+            <div style={{fontSize:13,color:s.c,fontWeight:600}}>{s.v}</div>
           </div>
         ))}
         <div style={{flex:1}}/>
 
         {/* Status badges */}
         {stopEnabled && (
-          <div className="stopPulse" style={{display:"flex",alignItems:"center",gap:6,padding:"4px 10px",borderRadius:3,border:`1px solid ${C.stop}55`,color:C.stop,fontSize:8,letterSpacing:2,background:C.stopGlow}}>
+          <div className="stopPulse" style={{display:"flex",alignItems:"center",gap:6,padding:"5px 12px",borderRadius:20,border:`1px solid rgba(234,88,12,0.4)`,color:"#fff",fontSize:9,letterSpacing:1,background:"rgba(234,88,12,0.25)"}}>
             🛑 {stopType.toUpperCase()} STOP {fixedStopPct}%
           </div>
         )}
         {tgEnabled && (
-          <div style={{display:"flex",alignItems:"center",gap:5,padding:"4px 10px",borderRadius:3,border:`1px solid ${C.accent}44`,color:C.accent,fontSize:8,letterSpacing:2,background:C.accentDim}}>
+          <div style={{display:"flex",alignItems:"center",gap:5,padding:"5px 12px",borderRadius:20,border:"1px solid rgba(255,255,255,0.3)",color:"#fff",fontSize:9,letterSpacing:1,background:"rgba(255,255,255,0.15)"}}>
             ✈️ TG ON
           </div>
         )}
         <button onClick={refreshPortfolio}
-          style={{background:"transparent",border:`1px solid ${C.border}`,color:C.textDim,padding:"5px 12px",borderRadius:3,cursor:"pointer",fontSize:8,letterSpacing:2}}>
+          style={{background:"rgba(255,255,255,0.15)",border:"1px solid rgba(255,255,255,0.3)",color:"#fff",padding:"6px 14px",borderRadius:20,cursor:"pointer",fontSize:9,letterSpacing:1}}>
           ↺ REFRESH
         </button>
         <div onClick={()=>setBotOn(b=>!b)} className={botOn?"glow":""}
-          style={{display:"flex",alignItems:"center",gap:8,padding:"7px 16px",borderRadius:4,cursor:"pointer",userSelect:"none",
-            background:botOn?C.buyGlow:C.panel, border:`1px solid ${botOn?C.buy:C.border}`,
-            color:botOn?C.buy:C.textDim, fontSize:9, fontWeight:700, letterSpacing:3}}>
-          <span className={botOn?"blink":""} style={{width:7,height:7,borderRadius:"50%",background:botOn?C.buy:C.textDim,display:"inline-block",transition:"background .3s"}}/>
+          style={{display:"flex",alignItems:"center",gap:8,padding:"7px 18px",borderRadius:20,cursor:"pointer",userSelect:"none",
+            background:botOn?"rgba(5,150,105,0.9)":"rgba(255,255,255,0.15)",
+            border:`1px solid ${botOn?"rgba(5,150,105,1)":"rgba(255,255,255,0.3)"}`,
+            color:"#fff", fontSize:10, fontWeight:600, letterSpacing:2, transition:"all .2s"}}>
+          <span className={botOn?"blink":""} style={{width:7,height:7,borderRadius:"50%",background:botOn?"#a7f3d0":"rgba(255,255,255,0.6)",display:"inline-block"}}/>
           {botOn ? "BOT ACTIVE" : "BOT  OFF"}
         </div>
       </div>
@@ -530,16 +540,16 @@ export default function NexusTrader() {
       <div style={{flex:1,display:"flex",overflow:"hidden",position:"relative",zIndex:1}}>
 
         {/* ── LEFT: Watchlist ── */}
-        <div style={{width:190,background:C.surface,borderRight:`1px solid ${C.border}`,display:"flex",flexDirection:"column",flexShrink:0}}>
-          <div style={{padding:"10px 12px",borderBottom:`1px solid ${C.border}`}}>
-            <div style={{fontSize:7,color:C.textDim,letterSpacing:4,marginBottom:9}}>WATCHLIST</div>
+        <div style={{width:200,background:C.surface,borderRight:`1px solid ${C.border}`,display:"flex",flexDirection:"column",flexShrink:0,boxShadow:"2px 0 8px rgba(79,110,247,0.05)"}}>
+          <div style={{padding:"14px 14px 10px",borderBottom:`1px solid ${C.border}`,background:"linear-gradient(135deg,#f0f4ff,#fff)"}}>
+            <div style={{fontSize:9,color:C.textDim,letterSpacing:3,marginBottom:10,fontWeight:600}}>WATCHLIST</div>
             <div style={{display:"flex",gap:5}}>
               <input value={newSym} onChange={e=>setNewSym(e.target.value.toUpperCase())} maxLength={5}
                 placeholder="TICKER" onKeyDown={e=>e.key==="Enter"&&addSym()}
-                style={{flex:1,background:C.bg,border:`1px solid ${C.border}`,color:C.textBri,fontSize:10,padding:"5px 7px",borderRadius:3,outline:"none"}}
+                style={{flex:1,background:C.bg,border:`1.5px solid ${C.border}`,color:C.textBri,fontSize:11,padding:"6px 9px",borderRadius:8,outline:"none",fontWeight:500}}
                 onFocus={e=>e.target.style.borderColor=C.accent} onBlur={e=>e.target.style.borderColor=C.border}
               />
-              <button onClick={addSym} style={{background:C.accent,color:"#000",border:"none",padding:"5px 10px",borderRadius:3,cursor:"pointer",fontSize:13,fontWeight:700}}>+</button>
+              <button onClick={addSym} style={{background:C.accent,color:"#fff",border:"none",padding:"6px 12px",borderRadius:8,cursor:"pointer",fontSize:14,fontWeight:700,boxShadow:`0 2px 8px ${C.accentGlow}`}}>+</button>
             </div>
           </div>
 
@@ -552,8 +562,10 @@ export default function NexusTrader() {
               const news = d?.analysis?.news_sentiment;
               return (
                 <div key={sym} onClick={()=>{setSelected(sym);if(!stockData[sym])analyzeSymbol(sym);}}
-                  style={{padding:"10px 12px",borderBottom:`1px solid ${C.border}`,cursor:"pointer",transition:"all .15s",
-                    background:isSel?C.panel:"transparent", borderLeft:`2px solid ${isSel?C.accent:"transparent"}`}}>
+                  style={{padding:"11px 14px",borderBottom:`1px solid ${C.border}`,cursor:"pointer",transition:"all .15s",
+                    background:isSel?"linear-gradient(135deg,#eef2ff,#f5f3ff)":"transparent",
+                    borderLeft:`3px solid ${isSel?C.accent:"transparent"}`,
+                    boxShadow:isSel?"inset 0 0 0 0 transparent":"none"}}>
                   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:3}}>
                     <span style={{color:C.textBri,fontSize:13,fontWeight:600}}>{sym}</span>
                     {busy && <span className="blink" style={{fontSize:8,color:C.accent}}>AI●</span>}
@@ -877,7 +889,7 @@ export default function NexusTrader() {
                 {sd?.analysis&&(
                   <div style={{display:"flex",flexDirection:"column",gap:14}}>
                     {/* Main signal card */}
-                    <div style={{padding:22,background:sigGlow(sd.analysis.action),border:`1px solid ${sigColor(sd.analysis.action)}55`,borderRadius:8}}>
+                    <div style={{padding:22,background:sigBg(sd.analysis.action),border:`1.5px solid ${sigBorder(sd.analysis.action)}`,borderRadius:12,boxShadow:`0 4px 16px ${sigGlow(sd.analysis.action)}`}}>
                       <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:16}}>
                         <div>
                           <div style={{fontSize:7,color:C.textDim,letterSpacing:5,marginBottom:8}}>CLAUDE AI SIGNAL</div>
@@ -1072,7 +1084,7 @@ export default function NexusTrader() {
         </div>
 
         {/* ── RIGHT: Positions + Trade Log ── */}
-        <div style={{width:250,background:C.surface,borderLeft:`1px solid ${C.border}`,display:"flex",flexDirection:"column",flexShrink:0}}>
+        <div style={{width:260,background:C.surface,borderLeft:`1px solid ${C.border}`,display:"flex",flexDirection:"column",flexShrink:0,boxShadow:"-2px 0 8px rgba(79,110,247,0.05)"}}>
           <div style={{flexShrink:0}}>
             <div style={{padding:"9px 12px",borderBottom:`1px solid ${C.border}`,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
               <div style={{fontSize:7,color:C.textDim,letterSpacing:4}}>OPEN POSITIONS</div>
